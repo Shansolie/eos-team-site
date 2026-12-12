@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loader project team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#121417);--panel:light-dark(#ffffff,#1a1d22);--ink:light-dark(#16181d,#eef0f3);--muted:light-dark(#5c6370,#a4abb6);--rule:light-dark(#e3e1da,#2c3038);
+--A:light-dark(#0e7c86,#3cc3cf);--B:light-dark(#4549c0,#8f93ff);--C:light-dark(#c8410b,#ff8a55);--D:light-dark(#9a6a00,#e8b53b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}
+main{max-width:760px;padding:40px max(5vw,18px)}
+.stripe{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:28px}
+.stripe i{flex:1}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 12px}
+p{color:var(--muted);margin:0 0 28px;max-width:600px}
+.go{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+a.card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:20px;min-height:44px}
+a.card:hover,a.card:focus-visible{border-color:var(--ink);outline:none}
+a.card b{display:block;font-size:22px;margin-bottom:4px}
+a.card span{color:var(--muted);font-size:15px}
+@media(max-width:560px){.go{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<div class="stripe"><i style="background:var(--A)"></i><i style="background:var(--B)"></i><i style="background:var(--C)"></i><i style="background:var(--D)"></i></div>
+<h1>Our loader project</h1>
+<p>We teach our little OS to load programs from a "disk" and run them safely. Two pages: who owns which piece, and what we do in what order.</p>
+<div class="go">
+<a class="card" href="team-roles.html"><b>Who does what →</b><span>The 4 roles in plain words, the 5 steps of <i>run hello</i>, hand-offs and tests.</span></a>
+<a class="card" href="work-order.html"><b>Work order →</b><span>5 phases from setup to delivery, a tick list for each of us, and the checkpoints.</span></a>
+</div>
+</main>
+</body>
+</html>

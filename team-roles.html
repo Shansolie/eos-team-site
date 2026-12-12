@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loader team roles</title>
+<meta name="claude:search" content="A team briefing page that splits a four-person operating-systems course project, a program loader and shell for a small Cortex-M kernel, into four roles. A colour-coded system diagram shows who builds which block, then detailed role sheets, interface contracts, a test ownership grid, phases and a meeting agenda. Light paper look like a chip datasheet; member names can be typed in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a calm engineering datasheet: exact, dense, no decoration
+   IDEA   the chip datasheet's block diagram, every block coloured by who owns it
+   PICTURE the build-to-run pipeline (PC -> FLASH -> kernel -> RAM slot) with four owner colours
+   COLOUR paper white / graphite ink; four role hues: teal, indigo, vermilion, ochre
+   TYPE   IBM Plex Sans + Plex Mono for formats, commands and signatures */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#121417);--panel:light-dark(#ffffff,#1a1d22);--ink:light-dark(#16181d,#eef0f3);--muted:light-dark(#5c6370,#a4abb6);--rule:light-dark(#e3e1da,#2c3038);
+--A:light-dark(#0e7c86,#3cc3cf);--B:light-dark(#4549c0,#8f93ff);--C:light-dark(#c8410b,#ff8a55);--D:light-dark(#9a6a00,#e8b53b);
+--Aw:light-dark(#e3f3f4,#11292c);--Bw:light-dark(#ebebfb,#1d1e3a);--Cw:light-dark(#fcebe2,#33200f);--Dw:light-dark(#f7efd9,#2e2611)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+a{color:var(--B)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:36px 0 10px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px}
+h3{font-size:19px;margin:18px 0 6px}
+.lead{color:var(--muted);max-width:760px;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.facts li{border:1px solid var(--rule);background:var(--panel);border-radius:6px;padding:4px 10px;font-size:14px}
+.facts b{font-weight:600}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--rule);margin-bottom:8px}
+nav.scroll a{flex:none;text-decoration:none;color:var(--muted);font-size:14px;padding:6px 10px;border-radius:6px}
+nav.scroll a:hover{background:var(--panel);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:5}}
+section{padding:34px 0;border-bottom:1px solid var(--rule)}
+.sub{color:var(--muted);margin:0 0 16px;max-width:780px}
+/* team strip */
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.who{border-radius:8px;padding:10px 12px;border:1px solid var(--rule);background:var(--panel);border-top:4px solid var(--c)}
+.who small{display:block;color:var(--c);font-weight:600;font-size:13px}
+.who input{width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:transparent;border:0;border-bottom:1px dashed var(--rule);padding:4px 0;min-height:36px}
+.who input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.who span{display:block;color:var(--muted);font-size:13.5px}
+/* diagram */
+.fig{position:relative;margin:20px 0 6px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px}
+.fig svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* role sheets */
+.roles{display:grid;gap:18px}
+.role{border:1px solid var(--rule);border-left:6px solid var(--c);border-radius:10px;background:var(--panel);padding:18px 20px}
+.role .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.role .tag{color:var(--c);font-weight:700;font-size:14px}
+.role h2 .nm{color:var(--c)}
+.role .mission{margin:6px 0 10px;font-size:17px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}
+.role ul{margin:4px 0 8px;padding-left:20px}
+.role li{margin:3px 0}
+.pill{display:inline-block;background:var(--w);color:var(--c);border-radius:5px;padding:1px 7px;font-size:13px;font-weight:600;margin:2px 4px 2px 0;white-space:nowrap}
+.check li{list-style:none;margin-left:-20px}
+.check li::before{content:"□";color:var(--c);margin-right:8px}
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:13.5px;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.m{text-align:center;font-size:18px;line-height:1}
+.dot{color:var(--c)}
+.chip{display:inline-block;width:22px;height:22px;border-radius:5px;background:var(--c);color:#fff;font-weight:700;font-size:13px;text-align:center;line-height:22px}
+.phase{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ph{border:1px solid var(--rule);border-radius:8px;background:var(--panel);padding:12px}
+.ph b{display:block;font-size:15px}
+.ph .when{color:var(--muted);font-size:13.5px}
+.ph ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+ol.agenda li{margin:6px 0}
+.note{color:var(--muted);font-size:14px}
+footer{padding:22px 0 48px;color:var(--muted);font-size:14px}
+.fit{background:var(--w);border-radius:6px;padding:8px 12px;margin:0 0 10px;font-size:15px}
+.fit b{color:var(--c)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:820px}
+.steps li{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:16.5px}
+.steps .chip{flex:none;width:30px;height:30px;line-height:30px;font-size:15px}
+.steps b{color:var(--c)}
+details{margin-top:12px;border-top:1px dashed var(--rule);padding-top:8px}
+summary{cursor:pointer;color:var(--c);font-weight:600;min-height:36px;display:flex;align-items:center}
+summary:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media(max-width:900px){.phase{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.phase{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 18px;font-size:14px"><a href="./" style="color:var(--muted)">← Start</a><a href="team-roles.html" style="color:var(--muted);font-weight:700;color:var(--ink)">Who does what</a><a href="work-order.html" style="color:var(--muted)">Work order</a></p>
+<h1>Our loader project: who does what</h1>
+<p class="lead">Today our little OS can only run programs that are built into it. We teach it to load a program from a "disk" and run it, like a real computer does. We are 4, so we do the Small version. Each of us owns one piece. Type your names below, the whole page fills in.</p>
+<ul class="facts">
+<li>Version: <b>Small</b> (SFT1, one RWX MPU region)</li>
+<li>Tests: <b>10</b> in the small suite</li>
+<li>Spec: <code>project/assignment.md</code></li>
+</ul>
+<div class="team" id="team"></div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#simple">5 steps</a><a href="#map">Picture</a><a href="#roles">Who does what</a><a href="#contracts">Hand-offs</a><a href="#tests">Tests</a><a href="#phases">Phases</a><a href="#shared">Shared duties</a><a href="#agenda">Tomorrow</a>
+</nav>
+
+<section id="simple">
+<h2>The whole project in 5 steps</h2>
+<p class="sub">This is what happens when someone types <code>run hello</code>. Each step has an owner.</p>
+<ol class="steps" id="stepList"></ol>
+</section>
+
+<section id="map">
+<h2>The same thing as a picture</h2>
+<p class="sub">Left to right is the life of a program: built on the PC, packed into the read-only image in FLASH, found and checked by the kernel, copied into a RAM slot, protected, run, and cleaned up. Grey blocks are given by the base and must not be rewritten.</p>
+<div class="fig"><svg id="diagram" viewBox="0 0 1100 360" role="img" aria-label="System diagram: build tools, image, shell and system calls, loader, MPU and slots, each coloured by its owner"></svg></div>
+<div class="legend" id="legend"></div>
+</section>
+
+<section id="roles">
+<h2>Who does what</h2>
+<p class="sub">First the simple version. The exact rules from the spec are folded under each card: open them when you start coding.</p>
+<div class="roles" id="roleList"></div>
+</section>
+
+<section id="contracts">
+<h2>Hand-offs: who gives what to whom</h2>
+<p class="sub">Our pieces plug into each other. If we agree on the plugs first, everyone can work alone without waiting. Tomorrow we write these into one shared file, <code>kernel/project.h</code>. The names are just our idea: the spec doesn't fix them.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>From → to</th><th>Contract</th><th>What it promises</th><th>Needed by</th></tr></thead><tbody id="contractRows"></tbody></table></div>
+</section>
+
+<section id="tests">
+<h2>Who answers for which test</h2>
+<p class="sub">The suite compares the whole UART transcript byte by byte (boot lines, echoes, prompts). ● = this role's code decides the result, ○ = involved. Run it with <code>python3 run_tests.py --suite small --kernel build/scratch-os.axf --image build/fs.img</code>.</p>
+<div class="scroll"><table><thead><tr><th>Test</th><th>What it checks</th><th class="m">A</th><th class="m">B</th><th class="m">C</th><th class="m">D</th></tr></thead><tbody id="testRows"></tbody></table></div>
+</section>
+
+
+<section id="phases">
+<h2>Phases</h2>
+<p class="sub">No start date is imposed and the project must be finished by the end of the academic year. Each phase ends with something that runs.</p>
+<div class="phase" id="phaseList"></div>
+</section>
+
+<section id="shared">
+<h2>Shared duties: everyone can explain everything</h2>
+<p class="sub">The instructor may ask any member about any part, including code written by a teammate, and "I didn't write that" earns nothing. So everyone also does this:</p>
+<div class="cols">
+<ul>
+<li><b>Review pairs.</b> Every merge request is reviewed by your pair before it lands: <span class="pill" style="--c:var(--A);--w:var(--Aw)">A</span>↔<span class="pill" style="--c:var(--C);--w:var(--Cw)">C</span> (they share the SFT1 format), <span class="pill" style="--c:var(--B);--w:var(--Bw)">B</span>↔<span class="pill" style="--c:var(--D);--w:var(--Dw)">D</span> (they share the shell, syscalls and life cycle).</li>
+<li><b>Explain-my-part note.</b> One page per role in <code>docs/</code>: what it does, the checks it makes and why, the tricky cases. It also becomes part of the documentation.</li>
+<li><b>Teach-back.</b> Before the presentation, each member explains another member's part to the team for 10 minutes, with questions.</li>
+</ul>
+<ul>
+<li><b>Topics the oral can pick:</b> design, formats (IMG1, SFT1, ELF), relocation and Thumb bit 0, MPU, input checks, system calls, the life of a program (READY → WAITING → UNUSED, ids 4, 5, 6, 7, 8…).</li>
+<li><b>Presentation, 20 minutes, everyone speaks.</b> Each owner presents their block, D runs the live demo.</li>
+<li><b>Never touch the given life-cycle and fault code.</b> Add modules and fields only (FAQ, "What may I change").</li>
+</ul>
+</div>
+</section>
+
+<section id="agenda">
+<h2>Tomorrow's meeting</h2>
+<p class="sub">About 75 minutes. Leave with names on every role, one working build on every laptop, and the contracts header agreed.</p>
+<ol class="agenda">
+<li><b>Confirm the version (5 min).</b> 4 members when the assignment was issued = Small. A later change does not change the version.</li>
+<li><b>Pick roles (10 min).</b> Type the names at the top of this page. Our electrical engineer takes D (MPU, faults, memory map). Of the three computer engineers: the strongest in C takes C, the Python and tooling person takes A, the one who likes OS code takes B.</li>
+<li><b>Everyone builds the base (15 min).</b> Clone the course GitLab repo, <code>make run</code> on <code>scratch-os/project-base/</code> in QEMU <code>mps2-an385</code> with <code>arm-none-eabi-gcc</code>. It boots with no shell: that is expected.</li>
+<li><b>Agree the contracts (20 min).</b> Go through the table above line by line and commit <code>kernel/project.h</code> with the prototypes.</li>
+<li><b>Repo rules (10 min).</b> One branch per role, merge requests only, pair review, <code>make test</code> must not go down.</li>
+<li><b>Read assignments (5 min).</b> Each member reads the spec sections listed on their sheet before the next meeting.</li>
+<li><b>Next check-in (5 min).</b> Date for the end of phase 1 (first stubs merged).</li>
+</ol>
+</section>
+
+<footer>Source: <code>EOS/course-material/Projects.md</code> and <code>project/assignment.md</code> (sections 2–7, Assessment, Rules, FAQ). Section numbers on this page refer to the assignment. Names you type are kept in this browser only.</footer>
+</div>
+
+<script>
+{
+const ROLES=[
+{k:"A",c:"--A",w:"--Aw",title:"Build, host tool and tests",nick:"Toolsmith",
+fit:"Computer engineer who likes Python, Makefiles and tooling. Also keeps the repo and the test runner, because it's all Python and build scripts.",
+mission:"Everything that happens on the PC: C programs become ELF files, ELF becomes SFT1, and all programs are packed into build/fs.img.",
+plain:"You are the <b>packer</b>. You take normal C programs, turn them into a simple file format we invented (SFT1), and put them all in one box (the image) that the board reads like a USB stick.",
+simple:["Make each C program compile on its own, separate from the kernel","Write the Python tool <code>mkimage.py</code>: it converts programs and packs them into <code>fs.img</code>","Write down which words in the program hold an address (the \"fix list\"), so the loader can fix them later","Give C some good and some broken files to test with","Set up the GitLab repo and <code>make test</code>, which runs the 10 official tests on every change"],
+req:["R1","R2"],spec:["§2 Ideas","§6.1 IMG1 (packer side)","§6.2 SFT1","§6.3 ELF + host tool"],
+owns:["<code>programs/</code> startup code: <code>_start</code> calls <code>main</code>, returning acts as <code>sys_exit()</code>","Program linker script: linked at address 0, Thumb entry, <code>--emit-relocs</code>, read-only before writable, initialised data before BSS","Makefile rules that build each program ELF and the <code>PROGRAMS</code> list for <code>make image</code>","Each program links its own syscall stubs (<code>lib/syscalls.s</code>), <code>printf</code> and compiler helpers, nothing shared with the kernel","<code>tools/mkimage.py</code>: the <code>flat</code> and <code>image</code> commands","GitLab repo, branches, merge requests, and <code>make test</code> running <code>run_tests.py --suite small</code>; a pass board everyone can see"],
+details:["ELF reader: 52-byte header, 32-byte program headers, 40-byte section headers, at least one <code>PT_LOAD</code>, all tables inside the file","Relocations: word-aligned <code>R_ARM_ABS32</code> → SFT1 list, sorted, no duplicates; <code>R_ARM_THM_CALL</code>/<code>THM_JUMP24</code> checked, no entry; refuse RELA, relocs in BSS, undefined symbols, other types","Round code, data and total to multiples of 4; refuse more than 3072 bytes","IMG1: 20-byte header, directory at byte 20, 24-byte entries, names 1–15 chars of <code>A-Z a-z 0-9 _ -</code>, no duplicates, files 4-aligned with zero padding, 1–32 files, at most 2 MiB","Exact output: <code>SFT1: ELF -> OUTPUT (N bytes)</code>, <code>IMG1: OUTPUT (N bytes, C programs)</code>; errors through argparse, exit status 2, nothing written"],
+done:["<code>make image</code> builds a valid IMG1 from source, the same way every time","Python unit tests for good and broken ELF files","A folder of SFT1 fixtures (good + broken) handed to C in phase 1","<code>readelf -r</code> on every test program matches the SFT1 relocation list","<code>make test</code> works for everyone from phase 1; nobody merges a drop in passed tests"],
+tests:["global_state","thumb_ptr","normal_return","explicit_exit"],pair:"C"},
+{k:"B",c:"--B",w:"--Bw",title:"Image reader, system calls and shell",nick:"Interface",
+fit:"Computer engineer who likes OS and system-call code. Medium difficulty, but every output must match the spec letter by letter. Also D's review buddy: helps with C style and merge requests.",
+mission:"Everything the user and the programs talk to: the shell on the UART, SVC 11 to 13, and the kernel's view of the image in FLASH.",
+plain:"You are the <b>receptionist</b>. You build the little terminal where the user types <code>ls</code> and <code>run hello</code>, you read the box in FLASH to find programs by name, and you pass the request to the loader.",
+simple:["Write the shell: show <code>scratch&gt; </code>, read a line, answer <code>help</code>, <code>ls</code>, <code>run name</code>","Check the image (the box) is not broken, and find a program in it by name","Write system calls 11, 12, 13: the doors programs and the shell use to ask the kernel","Print every message exactly as the spec says, letter by letter"],
+req:["R3","R4","R5"],spec:["§6.1 IMG1 (kernel side)","§6.5 System calls","§6.6 Shell I/O","§6.7 shell hooks"],
+owns:["<code>kernel/image.c</code>: check IMG1 in place at <code>__fs_image_start</code> (0x00200000), never write or copy it","Look up programs by name, list names in directory order","SVC 11 <code>sys_image_count</code>, SVC 12 <code>sys_image_name</code>, SVC 13 argument checks before calling the loader","The shell task: <code>task_project_configure()</code>, <code>task_configure_shell()</code> with the <code>_shell_*</code> linker symbols, code in <code>shell.o</code> inside its 4 KiB partition","Overflow-safe helper that says whether a byte range lies in the caller's partition or FLASH (used by everyone)"],
+details:["Header: magic <code>IMG1</code>, version 1, size 20..2 MiB, count 1..32, directory offset ≥ 20 and multiple of 4, <code>offset + count*24</code> without overflow","Entries: NUL within 16 bytes, legal characters, unique, offsets 4-aligned from <code>contents_start</code>, size ≥ 40, inside the image, no overlaps","SVC 12: capacity 1..16, FLASH is not a valid destination, too-small capacity copies a NUL-terminated prefix and returns −1","SVC 13: name non-empty, NUL within 16, every byte in the partition or FLASH; −1 bad pointer or image, −2 not found","Shell: prompt <code>scratch> </code>, echo, CR or LF ends the line, 31 characters max, only <code>help</code>, <code>ls</code>, <code>run name</code>; exact error lines; no prompt while a program runs (waits with SVC 14)"],
+done:["<code>help</code>, <code>ls</code> and every error line match §6.6 byte for byte","A broken image gives <code>error: no valid image</code> and the shell keeps working","Unknown SVC, SVC 0 and SVC 5 from a task return −1","Range helper reviewed by D for overflow"],
+tests:["all 10 (shell transcript)","bad_magic","bad_header","too_large","bad_reloc"],pair:"D"},
+{k:"C",c:"--C",w:"--Cw",title:"Loader and relocation",nick:"Loader",
+fit:"The strongest C programmer of the three computer engineers. Most logic, every check must avoid integer overflow, and a bug here breaks 7 of the 10 tests.",
+mission:"The heart of the project and the biggest row of the score: check an SFT1 file completely, then place it in a free slot and make it work there.",
+plain:"You are the <b>mover</b>. You take a program out of the box, check it is not broken or dangerous, move it into a free room in RAM (a slot), and fix the addresses inside it so it works in that room.",
+simple:["Check every number in the SFT1 file before touching anything; if one is wrong, refuse","Pick the first free slot (there are 4 rooms of 4 KB)","Copy the program in, fill the zero-variables with zeros","Add the room's address to every word on the fix list, then start the program"],
+req:["R6","R9"],spec:["§2 Relocation, Thumb","§6.2 SFT1","§6.4 Memory map and slots","§6.7 task_program_create"],
+owns:["<code>kernel/loader.c</code>: the function SVC 13 calls with a program name","First free slot in the order 0, 1, 2, 3 (<code>task_program_slot_free</code>); −3 if none","Full SFT1 validation before touching the slot; −4 on any error","Copy code and data, zero BSS, add the slot base to every relocation, keep Thumb bit 0","Entry and stack checks, then <code>task_program_create(slot, name, entry, stack_top, 1)</code>"],
+details:["Every header field of §6.2: magic <code>SFT1</code>, version 1, header 40, code size ≠ 0 and multiple of 4, data and BSS multiples of 4","<code>reloc_offset = 40 + code + data</code>, <code>file_size = reloc_offset + 4*count</code> = directory size","<code>code + data + bss</code> without overflow and ≤ 3072; entry has bit 0 set and <code>entry & ~1 < code_size</code>","Relocation offsets: multiple of 4, unique, a whole word inside code or data, at most <code>(code+data)/4</code> of them; <code>slot_base + word</code> must not overflow","Slot layout: program in the lower 3072 bytes, stack in the upper 1024, initial SP = end of slot; uniqueness check without a heap (a 96-byte bitmap covers 768 words)"],
+done:["A failed load changes no slot and prints <code>error: program cannot be loaded</code>","A program runs correctly in slot 1 (<code>nonzero_slot_relocation</code>)","Every check written as one small function, so the oral can walk through it","Loader tested on A's broken SFT1 fixtures before the image reader is ready"],
+tests:["nonzero_slot_relocation","global_state","thumb_ptr","too_large","bad_reloc","bad_header","bad_magic"],pair:"A"},
+{k:"D",c:"--D",w:"--Dw",title:"MPU, faults and the hardware side",nick:"Guard",
+fit:"Our electrical engineer. This is the most hardware-like part: Cortex-M3 registers, the memory map, address ranges, alignment, fault registers. Least parsing and string handling. Presents the hardware story (memory map, MPU, faults) in the talk.",
+mission:"Makes the parts one system: memory protection, correct use of the given life-cycle code, the test suite on every merge, the documentation and the demo.",
+plain:"You are the <b>security guard</b>. You lock each program inside its own room (MPU), and you make sure a crash only kills that program, not the whole OS. You know the memory map better than anyone, so you also run the live demo.",
+simple:["Set the MPU so a program can touch only its own room, nothing else","Read the fault registers (<code>CFSR</code>, <code>MMFAR</code>) and check that a crash prints the right line and frees the room","Connect our code to the given code that ends programs and recovers from crashes (use it, don't rewrite it)","Write the README parts on memory and protection, and run the live demo"],
+req:["R7","R8"],spec:["§2 Memory protection","§6.4 Running and protection","§6.7 Given code","§7 Tests","FAQ MPU"],
+owns:["MPU set-up: one region with read, write and execute on the current slot, FLASH read + execute for unprivileged tasks, no kernel RAM, no other slot","Check permissions after every task switch; programs run unprivileged in Thread mode on PSP","Integration with the given exit, fault, wait and slot-reuse code (never replaced or copied)","Memory map of the system: FLASH, image, shell and idle partitions, the 4 slots","README sections on memory and protection, the demo procedure"],
+details:["MPU on Cortex-M3: region size is a power of two and the base aligned to it; higher-numbered region wins on overlap","Fault output: <code>&lt;kind&gt; in loaded program: CFSR=0x…</code> then <code>program name faulted</code>, slot freed, prompt back","Ids: slot in bits 1:0 plus a generation counter, first ids 4, 5, 6, 7, next in slot 0 is 8","Unrecoverable faults (stacking faults, faults outside programs) must stay unrecoverable","Docs must list prerequisites, exact build/run/test commands, format choices, MPU and life-cycle integration, limits, demo steps"],
+done:["<code>kernel_store</code> faults with <code>CFSR=0x82 address=0x20000000</code> and slot 0 is reused with id 8","After every task switch, the running program can reach its own slot and FLASH, and nothing else","Can draw the memory map from memory and explain each MPU setting","Demo rehearsed: normal load, relocation in slot ≠ 0, bad input, fault recovery"],
+tests:["kernel_store","normal_return","explicit_exit"],pair:"B"}];
+
+const LS="eos-loader-team-names";
+let names={};try{names=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const nm=k=>names[k]&&names[k].trim()?names[k].trim():"Member "+k;
+const sty=r=>`--c:var(${r.c});--w:var(${r.w})`;
+
+document.getElementById("team").innerHTML=ROLES.map(r=>`<div class="who" style="${sty(r)}"><small>Role ${r.k} · ${r.nick}</small><input id="name${r.k}" data-k="${r.k}" aria-label="Name for role ${r.k}" placeholder="Member ${r.k}" value="${esc(names[r.k]||"")}"><span>${r.title}</span></div>`).join("");
+document.getElementById("legend").innerHTML=ROLES.map(r=>`<span style="${sty(r)}"><i></i>${r.k} <b data-name="${r.k}"></b> · ${r.title}</span>`).join("")+`<span style="--c:#9aa1ab"><i></i>given by the base</span>`;
+
+document.getElementById("roleList").innerHTML=ROLES.map(r=>`<article class="role" style="${sty(r)}" id="role${r.k}">
+<div class="top"><span class="tag">Role ${r.k} · ${r.nick}</span></div>
+<h2><span class="nm" data-name="${r.k}"></span> — ${r.title}</h2>
+<p class="mission">${r.plain}</p>
+<p class="fit"><b>Best fit:</b> ${r.fit}</p>
+<div class="cols"><div><h3>Your job</h3><ul>${r.simple.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+<div><h3>You're done when</h3><ul class="check">${r.done.map(x=>`<li>${x}</li>`).join("")}</ul>
+<p class="note">Tests that fail if your part is wrong: ${r.tests.map(x=>`<span class="pill">${x}</span>`).join("")}<br>Your buddy who reviews your code: role ${r.pair} (<span data-name="${r.pair}"></span>).</p></div></div>
+<details><summary>The exact details (read before you code)</summary>
+<p>${r.req.map(x=>`<span class="pill">${x}</span>`).join("")}${r.spec.map(x=>`<span class="pill">${x}</span>`).join("")}</p>
+<div class="cols"><div><h3>Files you own</h3><ul>${r.owns.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+<div><h3>Must be exactly right</h3><ul>${r.details.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>
+</details>
+</article>`).join("");
+
+const STEPS=[["A","Before anything runs, on our laptops: the packer turns each C program into a small file and puts all of them in one box, <code>fs.img</code>. QEMU puts the box in FLASH, like plugging in a USB stick."],
+["B","The user types <code>run hello</code>. The receptionist (shell) reads it, looks in the box, finds <code>hello</code>, and asks the kernel to start it."],
+["C","The mover checks the file is safe, copies it into a free room in RAM, and fixes the addresses inside it so it works in that room."],
+["D","The guard locks the program in its room: if it touches anything else, only it crashes, the OS survives and says what happened."],
+["D","The program prints, ends (or crashes), the room is freed, and the shell shows <code>scratch&gt; </code> again. The official tests check all of this, letter by letter."]];
+document.getElementById("stepList").innerHTML=STEPS.map((s,i)=>{const r=ROLES.find(x=>x.k===s[0]);return `<li style="${sty(r)}"><span class="chip">${s[0]}</span><div><b>Step ${i+1} · <span data-name="${s[0]}"></span></b><br>${s[1]}</div></li>`}).join("");
+
+const C=[["A → C","SFT1 files (format fixed by §6.2)","A's converter writes exactly what C's loader accepts; A hands over good and broken fixtures","Phase 1"],
+["A → all","Program ABI: <code>_start</code>, linker script, syscall stubs","Any C file in <code>programs/</code> builds into a loadable ELF; test programs for B, C, D","Phase 1"],
+["B → C","<code>int img_find(const char *name, const uint8_t **file, uint32_t *size)</code>","Pointer into FLASH to a checked directory entry, never a copy; −1 invalid image, −2 not found","Phase 2"],
+["B → all","<code>int range_ok(const void *p, uint32_t len)</code>","True only if the whole range lies in the caller's partition (or FLASH where allowed), overflow-safe","Phase 1"],
+["C → B","<code>int loader_run(const char *name)</code>","Called by SVC 13 after B's pointer checks; returns the task id, −2, −3 or −4; on error no slot changed","Phase 2"],
+["C → D","<code>task_program_create(slot, name, entry, stack_top, 1)</code>","Called only after the program is completely loaded; D's MPU set-up uses the slot of the running task","Phase 2"],
+["A → all","<code>make test</code> and the pass board","Small suite runs on every merge request; nobody merges a drop in passed tests","Phase 1"]];
+document.getElementById("contractRows").innerHTML=C.map(r=>`<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+
+const T=[["nonzero_slot_relocation","A parent in slot 0 (id 4) starts a child in slot 1 (base 0x20003000, id 5); child prints thumb=1 result=42","○","○","●","○"],
+["global_state","Slot 0: global=37 bss=0 table=16 sum=53 (data copied, BSS zeroed, table relocated)","●","","●",""],
+["thumb_ptr","Thumb function pointer keeps bit 0 after relocation: result=42","●","","●",""],
+["normal_return","Returning from main ends the program: program normal_return exited","●","","","●"],
+["explicit_exit","sys_exit() ends the program the same way","●","","","●"],
+["kernel_store","Write to 0x20000000 → MemManage CFSR=0x82, then print_plain reuses slot 0 with id 8","","","○","●"],
+["bad_magic","Refused, then help shows the shell still works","○","●","●",""],
+["bad_header","Refused, shell still works","","●","●",""],
+["too_large","3076-byte program refused","○","●","●",""],
+["bad_reloc","Relocation outside the program refused","○","●","●",""]];
+const colOf=["--A","--B","--C","--D"];
+document.getElementById("testRows").innerHTML=T.map(r=>`<tr><td class="mono">${r[0]}</td><td>${r[1]}</td>${r.slice(2).map((m,i)=>`<td class="m"><span class="dot" style="--c:var(${colOf[i]})">${m}</span></td>`).join("")}</tr>`).join("");
+
+
+const PH=[["0 · Kick-off","tomorrow",["Roles and names","Base builds on every laptop","Contracts header committed"]],
+["1 · Stubs","first week",["A: one program → ELF → SFT1 by hand, make test","B: shell prompt, help, ls on a hand-made image","C: SFT1 checks on A's fixtures","D: MPU region for slot 0, memory map drawn"]],
+["2 · First run","second week",["<code>run print_plain</code> prints and exits","Prompt comes back","First tests pass"]],
+["3 · All green","third week",["Every refusal path","Slot 1 relocation, fault recovery, id 8","10/10 small suite"]],
+["4 · Deliver","before the deadline",["README and role notes","Demo rehearsed twice","Teach-back round for the oral"]]];
+document.getElementById("phaseList").innerHTML=PH.map(p=>`<div class="ph"><b>${p[0]}</b><span class="when">${p[1]}</span><ul>${p[2].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
+
+/* diagram */
+const svg=document.getElementById("diagram");
+const box=(x,y,w,h,k,t1,t2)=>{const col=k?`var(--${k})`:"#9aa1ab",bg=k?`var(--${k}w)`:"var(--bg)";return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${bg}" stroke="${col}" stroke-width="2"/><rect x="${x}" y="${y}" width="6" height="${h}" rx="3" fill="${col}"/><text x="${x+16}" y="${y+24}" font-size="15" font-weight="600" fill="var(--ink)">${t1}</text>${t2?`<text x="${x+16}" y="${y+44}" font-size="12.5" fill="var(--muted)">${t2}</text>`:""}${k?`<text x="${x+w-12}" y="${y+24}" font-size="14" font-weight="700" text-anchor="end" fill="${col}">${k}</text>`:""}</g>`};
+const arr=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ah)"/>`;
+const zone=(x,w,t)=>`<text x="${x}" y="22" font-size="12.5" font-weight="600" fill="var(--muted)" letter-spacing=".04em">${t}</text><line x1="${x}" y1="30" x2="${x+w}" y2="30" stroke="var(--rule)"/>`;
+svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+${zone(10,240,"ON YOUR PC")}${zone(275,170,"FLASH 0x00200000")}${zone(470,380,"KERNEL")}${zone(875,215,"RAM SLOTS 0x20002000…")}
+${box(10,48,240,60,"A","programs/*.c","startup, linker script, stubs")}
+${box(10,140,240,60,"A","ELF → SFT1","mkimage.py flat")}
+${box(10,232,240,60,"A","SFT1s → fs.img","mkimage.py image (IMG1)")}
+${box(275,140,170,60,null,"fs.img (read-only)","loaded by QEMU")}
+${box(470,48,180,60,"B","Shell task","UART, help / ls / run")}
+${box(470,140,180,60,"B","SVC 11 · 12 · 13","checks, image reader")}
+${box(670,140,180,60,"C","Loader","check SFT1, pick slot")}
+${box(670,232,180,60,"C","Copy + relocate","data, BSS, ABS32 + base")}
+${box(470,232,180,60,null,"Life cycle (given)","exit, fault, SVC 14, ids")}
+${box(875,48,215,60,"D","MPU region","RWX on current slot only")}
+${box(875,140,215,60,null,"Slot 0 · 1 · 2 · 3","4 KiB each, stack on top")}
+${box(875,232,215,60,"A","Tests (make test)","10 official tests, every change")}
+${arr(130,108,130,138)}${arr(130,200,130,230)}${arr(250,262,300,202)}
+${arr(560,108,560,138)}${arr(650,170,668,170)}${arr(445,170,468,170)}
+${arr(760,200,760,230)}${arr(850,262,885,202)}${arr(982,108,982,138)}
+${arr(668,262,652,262)}
+<text x="10" y="340" font-size="12.5" fill="var(--muted)">Grey: given by the base, used as is. The test suite and the demo exercise every arrow.</text>`;
+
+function paint(){document.querySelectorAll("[data-name]").forEach(el=>{el.textContent=nm(el.dataset.name)})}
+document.getElementById("team").addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;names[k]=e.target.value;try{localStorage.setItem(LS,JSON.stringify(names))}catch(err){}paint()});
+paint();
+}
+</script>
+</body>
+</html>

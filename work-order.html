@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loader work order</title>
+<meta name="claude:search" content="A simple step-by-step work plan for a four-person student project that adds a program loader and shell to a small operating system. Five phases from setup to delivery, each with a short task list per person, tick boxes, a checkpoint to pass before moving on, and what waits on what. Colour-coded lanes like a project board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a friendly checklist on the team's wall: short sentences, one thing at a time
+   IDEA   a project board: four colour lanes (one per person) crossing five phases
+   PICTURE the lane board at the top, then one card per phase with tick boxes
+   COLOUR same paper/graphite and role hues as the roles page: teal A, indigo B, vermilion C, ochre D
+   TYPE   IBM Plex Sans, Plex Mono only for commands */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#121417);--panel:light-dark(#ffffff,#1a1d22);--ink:light-dark(#16181d,#eef0f3);--muted:light-dark(#5c6370,#a4abb6);--rule:light-dark(#e3e1da,#2c3038);
+--A:light-dark(#0e7c86,#3cc3cf);--B:light-dark(#4549c0,#8f93ff);--C:light-dark(#c8410b,#ff8a55);--D:light-dark(#9a6a00,#e8b53b);--ok:light-dark(#1f7a3a,#5fd08a);
+--Aw:light-dark(#e3f3f4,#11292c);--Bw:light-dark(#ebebfb,#1d1e3a);--Cw:light-dark(#fcebe2,#33200f);--Dw:light-dark(#f7efd9,#2e2611);--okw:light-dark(#e5f4ea,#13281b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:36px 0 8px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0}
+h3{font-size:16px;margin:0 0 4px}
+.lead{color:var(--muted);max-width:720px;margin:0}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.who li{border-radius:6px;padding:4px 10px;font-size:14px;background:var(--w);color:var(--c);font-weight:600}
+.who li span{color:var(--muted);font-weight:400}
+/* board */
+.board{margin:22px 0 8px;display:grid;grid-template-columns:110px repeat(5,minmax(0,1fr));gap:6px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px}
+.board .ph{font-size:13px;font-weight:600;color:var(--muted);padding:4px 6px}
+.board .ph a{color:inherit;text-decoration:none}
+.board .ph b{display:block;color:var(--ink);font-size:14px}
+.board .lane{font-size:13px;font-weight:700;color:var(--c);padding:8px 6px;display:flex;align-items:center}
+.board .cell{background:var(--w);border-left:3px solid var(--c);border-radius:5px;padding:6px 8px;font-size:13px;line-height:1.35}
+.board .cell.all{grid-column:span 1}
+.board .gate{grid-column:2 / -1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.board .gate div{background:var(--okw);color:var(--ok);border-radius:5px;padding:5px 8px;font-size:12.5px;font-weight:600}
+.progress{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-size:14px;color:var(--muted)}
+.bar{flex:1;max-width:320px;height:6px;background:var(--rule);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--rule)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--muted);font-size:14px;padding:6px 10px;border-radius:6px}
+nav.scroll a:hover{background:var(--panel);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:5}}
+/* phases */
+section{padding:30px 0;border-bottom:1px solid var(--rule)}
+.phead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.num{font-size:44px;font-weight:700;line-height:1;color:var(--rule);-webkit-text-stroke:1.5px var(--muted)}
+.when{color:var(--muted);font-size:14px}
+.goal{font-size:17.5px;margin:4px 0 14px;max-width:760px}
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.task{background:var(--panel);border:1px solid var(--rule);border-top:4px solid var(--c);border-radius:8px;padding:12px 14px}
+.task h3{color:var(--c)}
+.task h3 span{color:var(--muted);font-weight:400}
+.task.all{grid-column:1 / -1;--c:var(--ink)}
+ul.ck{list-style:none;margin:6px 0 0;padding:0}
+ul.ck li{margin:2px 0}
+ul.ck label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:4px 0;min-height:32px}
+ul.ck input{appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:1.5px solid var(--c);border-radius:4px;display:inline-grid;place-content:center;cursor:pointer;background:transparent}
+ul.ck input:checked{background:var(--c)}
+ul.ck input:checked::after{content:"";width:5px;height:10px;border:solid var(--panel);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+ul.ck input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+ul.ck input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--rule)}
+.wait{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.wait b{color:var(--ink);font-weight:600}
+.gatebox{margin-top:12px;background:var(--okw);border-radius:8px;padding:12px 14px;border-left:4px solid var(--ok)}
+.gatebox h3{color:var(--ok)}
+.gatebox ul.ck input{border-color:var(--ok)}.gatebox ul.ck input:checked{background:var(--ok)}
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.rule{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.rule b{display:block;font-size:16px;margin-bottom:2px}
+.rule p{margin:0;color:var(--muted);font-size:14.5px}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13.5px;color:var(--muted);font-weight:600}
+footer{padding:22px 0 48px;color:var(--muted);font-size:14px}
+.reset{font:inherit;font-size:14px;background:transparent;color:var(--muted);border:1px solid var(--rule);border-radius:6px;padding:6px 12px;min-height:36px;cursor:pointer}
+.reset:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}.board .ph,.board .lane{display:none}.board .cell::before{content:attr(data-t);display:block;font-weight:700;color:var(--c);font-size:12px}.board .gate{grid-column:auto;grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.tasks{grid-template-columns:minmax(0,1fr)}table{font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 18px;font-size:14px"><a href="./" style="color:var(--muted)">← Start</a><a href="team-roles.html" style="color:var(--muted)">Who does what</a><a href="work-order.html" style="color:var(--muted);font-weight:700;color:var(--ink)">Work order</a></p>
+<h1>What we do, in what order</h1>
+<p class="lead">Five phases. Inside a phase the four of us work at the same time, each on our own piece. A phase ends with a checkpoint we test together, and we only move on when it passes. Tick things off as you go.</p>
+<ul class="who">
+<li style="--c:var(--A);--w:var(--Aw)">A <span>Toolsmith · build, image, tests</span></li>
+<li style="--c:var(--B);--w:var(--Bw)">B <span>Interface · shell, system calls</span></li>
+<li style="--c:var(--C);--w:var(--Cw)">C <span>Loader · check, copy, relocate</span></li>
+<li style="--c:var(--D);--w:var(--Dw)">D <span>Guard · MPU, faults, demo</span></li>
+</ul>
+<div class="board" id="board" aria-label="Board: who does what in each phase"></div>
+<div class="progress"><span id="count">0 done</span><div class="bar"><i id="meter"></i></div></div>
+</header>
+
+<nav class="scroll" aria-label="Phases" id="nav"></nav>
+
+<div id="phases"></div>
+
+<section id="waits">
+<h2>What waits on what</h2>
+<p class="goal">Nobody should sit and wait. When your input isn't ready yet, use the stand-in on the right and swap it later.</p>
+<table><thead><tr><th>You need</th><th>It comes from</th><th>Until then, use</th></tr></thead><tbody>
+<tr><td>C: real SFT1 files to test the checks</td><td>A, end of phase 1</td><td>Tiny SFT1 files you write by hand in a few bytes of C array</td></tr>
+<tr><td>B: a real <code>fs.img</code> for <code>ls</code></td><td>A's <code>image</code> command, phase 2</td><td>A hard-coded fake image (a byte array with 2 names)</td></tr>
+<tr><td>B: <code>loader_run()</code> for <code>run name</code></td><td>C, phase 2</td><td>A stub that returns −2 (not found)</td></tr>
+<tr><td>D: a loaded program to test the MPU on</td><td>C, phase 2</td><td>A static test task that writes outside its area</td></tr>
+<tr><td>Everyone: the shared function names</td><td>Phase 0 meeting</td><td>Nothing: agree them before coding</td></tr>
+</tbody></table>
+</section>
+
+<section id="rules">
+<h2>Six rules for every day</h2>
+<div class="rules">
+<div class="rule"><b>Small merges</b><p>Merge a little every day or two. Big merges at the end are where projects die.</p></div>
+<div class="rule"><b>Test before merge</b><p>Run <code>make test</code>. If fewer tests pass than before, don't merge.</p></div>
+<div class="rule"><b>Buddy reviews</b><p>A ↔ C and B ↔ D read each other's merge requests. That's also how you learn their part for the oral.</p></div>
+<div class="rule"><b>Don't touch the given code</b><p>Exit, wait, fault recovery and task ids are given. Use them, never rewrite or copy them.</p></div>
+<div class="rule"><b>The spec is the boss</b><p>Messages and formats must match <code>assignment.md</code> letter by letter. When unsure, read it, don't guess.</p></div>
+<div class="rule"><b>Stuck for an hour? Say it</b><p>Write in the group chat what you tried. Someone else often sees it in five minutes.</p></div>
+</div>
+</section>
+
+<footer>
+<p>Based on <code>EOS/course-material/project/assignment.md</code> (requirements R1–R9, sections 6–7). Weeks are a suggestion: the only fixed deadline is the end of the academic year. Ticks are saved in this browser only.</p>
+<button class="reset" id="reset" type="button">Clear my ticks</button>
+</footer>
+</div>
+
+<script>
+{
+const R={A:["--A","--Aw","Toolsmith"],B:["--B","--Bw","Interface"],C:["--C","--Cw","Loader"],D:["--D","--Dw","Guard"]};
+const PH=[
+{id:"p0",n:"0",name:"Setup",when:"tomorrow, together",short:"Same build on every laptop",
+goal:"Everyone can build and run the empty base, and we agree on how our pieces plug together.",
+all:["Install <code>arm-none-eabi-gcc</code>, QEMU (<code>mps2-an385</code>) and Python 3","Clone our GitLab repo and run <code>make run</code> in <code>scratch-os/project-base/</code>: it boots with no shell, that's normal","Agree the shared function names and write them in <code>kernel/project.h</code>","Each person reads the spec sections of their role (see the roles page)"],
+lanes:{A:["Create the repo branches and the merge-request rule"],B:["Read §6.5 and §6.6: system calls and shell output"],C:["Read §6.2 and §6.4: SFT1 and slots"],D:["Read §6.4, §6.7 and the MPU FAQ"]},
+cells:{A:"Repo + branches",B:"Read §6.5–6.6",C:"Read §6.2, §6.4",D:"Read §6.4, §6.7"},
+gate:["Base boots in QEMU on all four laptops","<code>kernel/project.h</code> is merged"],gshort:"base boots ×4"},
+{id:"p1",n:"1",name:"Each piece alone",when:"about week 1",short:"Work alone with stand-ins",
+goal:"Each person builds their piece on its own, using stand-ins (fake data) instead of waiting for the others.",
+lanes:{A:["Write the program startup code and linker script (linked at 0, <code>--emit-relocs</code>)","Build one hello program into an ELF and look at it with <code>readelf -r</code>","Write the <code>flat</code> command: ELF → SFT1","Give C a folder of good and broken SFT1 files","Add <code>make test</code> (it's fine that tests fail now)"],
+B:["Make the shell task start and print <code>scratch&gt; </code>","Read a line: echo, CR/LF, max 31 characters","Answer <code>help</code> and <code>error: unknown command</code> exactly","Write the image checker, tested on a fake image in a byte array"],
+C:["Write every SFT1 check from §6.2 as a small function","Test them on hand-made files, then on A's files","Make sure every sum is safe from overflow","Find the first free slot with <code>task_program_slot_free</code>"],
+D:["Draw the memory map: FLASH, image, shell, idle, the 4 slots","Set one MPU region on slot 0 for a test task","Make a test task write outside its area and see the MemManage line","Read the given fault and exit code until you can explain it"]},
+cells:{A:"Startup, linker, <code>flat</code>, make test",B:"Shell prompt, help, image checker",C:"All SFT1 checks",D:"Memory map, MPU on slot 0"},
+gate:["Every piece compiles and works alone with its stand-ins","A's SFT1 files pass C's checks (good ones) and fail them (broken ones)"],gshort:"each piece works alone"},
+{id:"p2",n:"2",name:"First run",when:"about week 2",short:"Plug pieces together",
+goal:"Plug the pieces together until one program loads, prints and exits. This is the big moment.",
+lanes:{A:["Write the <code>image</code> command and make <code>make image</code> build <code>build/fs.img</code>","Fill the <code>PROGRAMS</code> list with the test programs"],
+B:["Read the real image: SVC 11 and 12, so <code>ls</code> lists real names","SVC 13: check the name pointer, then call C's <code>loader_run</code>","Print the right error for −2, −3 and other results; wait with SVC 14"],
+C:["Copy code and data into the slot, fill BSS with zeros","Add the slot address to every word on the fix list (keep bit 0)","Call <code>task_program_create</code> only when everything is OK"],
+D:["Set the MPU region for whichever slot is running, at every task switch","Check the loaded program runs unprivileged and only sees its slot and FLASH","Run <code>run print_plain</code> together with the others"]},
+cells:{A:"<code>image</code>, make image",B:"Real <code>ls</code>, SVC 11–13",C:"Copy, BSS, relocate, start",D:"MPU per slot, first run"},
+gate:["<code>run print_plain</code> prints its line, then <code>program print_plain exited</code>","The <code>scratch&gt; </code> prompt comes back"],gshort:"first program runs"},
+{id:"p3",n:"3",name:"All tests green",when:"about week 3",short:"Fix until 10/10",
+goal:"Run the 10 official tests and fix them one by one. Each failing test goes to the person whose part it checks.",
+lanes:{A:["Run <code>make test</code> after every merge and post the score","<code>global_state</code>, <code>thumb_ptr</code>: check the fix list is complete"],
+B:["Every broken-input test: the shell prints the error and <code>help</code> still works","Compare every line with the expected transcripts, byte by byte"],
+C:["<code>bad_magic</code>, <code>bad_header</code>, <code>too_large</code>, <code>bad_reloc</code>: refuse before touching the slot","<code>nonzero_slot_relocation</code>: a program works in slot 1"],
+D:["<code>kernel_store</code>: crash prints the MemManage line, slot is freed","Next program reuses slot 0 with id 8","<code>normal_return</code>, <code>explicit_exit</code>: end messages"]},
+cells:{A:"Test score after every merge",B:"Error lines exact",C:"Refusals, slot 1",D:"Crash recovery, id 8"},
+gate:["10/10 on the small suite","Same result on two different laptops"],gshort:"10/10 twice"},
+{id:"p4",n:"4",name:"Finish",when:"before the deadline",short:"Docs, demo, teach-back",
+goal:"Make it easy to grade: a README anyone can follow, a smooth demo, and every one of us able to explain every part.",
+all:["Each person writes a one-page note on their part in <code>docs/</code>","Teach-back: each person explains someone else's part to the team, with questions","Rehearse the 20-minute talk and demo twice, everyone speaks","Final push to GitLab: sources, <code>tools/mkimage.py</code>, <code>build/fs.img</code>, <code>build/scratch-os.axf</code>"],
+lanes:{A:["README: how to build, run and test, exact commands"],B:["README: shell and system calls, design choices"],C:["README: SFT1 checks and relocation, limits"],D:["README: memory map, MPU and crash handling; demo script: normal load, slot 1, bad input, crash"]},
+cells:{A:"README: build + test",B:"README: shell",C:"README: loader",D:"README: MPU, demo script"},
+gate:["Someone outside the team can rebuild everything from the README","Each of us can explain any part without notes"],gshort:"rebuild from README"}];
+
+const LS="eos-loader-work-order";
+let done={};try{done=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){}
+const sty=k=>`--c:var(${R[k][0]});--w:var(${R[k][1]})`;
+let all=[];
+const ck=(id,items,k)=>`<ul class="ck">${items.map((t,i)=>{const key=`${id}-${k}-${i}`;all.push(key);return `<li><label><input type="checkbox" data-k="${key}"><span>${t}</span></label></li>`}).join("")}</ul>`;
+
+/* board */
+let b=`<div></div>`+PH.map(p=>`<div class="ph"><a href="#${p.id}">Phase ${p.n}<b>${p.name}</b></a></div>`).join("");
+for(const k of "ABCD"){b+=`<div class="lane" style="${sty(k)}">${k} · ${R[k][2]}</div>`+PH.map(p=>`<div class="cell" style="${sty(k)}" data-t="Phase ${p.n} · ${k}">${p.cells[k]}</div>`).join("")}
+b+=`<div class="lane" style="--c:var(--ok)">Checkpoint</div>`+PH.map(p=>`<div class="cell" style="--c:var(--ok);--w:var(--okw)" data-t="Phase ${p.n} · checkpoint">✓ ${p.gshort}</div>`).join("");
+document.getElementById("board").innerHTML=b;
+document.getElementById("nav").innerHTML=PH.map(p=>`<a href="#${p.id}">${p.n} · ${p.name}</a>`).join("")+`<a href="#waits">Waits</a><a href="#rules">Rules</a>`;
+
+/* phases */
+document.getElementById("phases").innerHTML=PH.map(p=>`<section id="${p.id}">
+<div class="phead"><span class="num">${p.n}</span><h2>${p.name}</h2><span class="when">${p.when}</span></div>
+<p class="goal">${p.goal}</p>
+<div class="tasks">${p.all?`<div class="task all"><h3>Everyone, together</h3>${ck(p.id,p.all,"all")}</div>`:""}
+${"ABCD".split("").map(k=>`<div class="task" style="${sty(k)}"><h3>${k} <span>· ${R[k][2]}</span></h3>${ck(p.id,p.lanes[k],k)}</div>`).join("")}</div>
+<div class="gatebox"><h3>Checkpoint: move on only when</h3>${ck(p.id,p.gate,"gate")}</div>
+</section>`).join("");
+
+const countEl=document.getElementById("count"),meter=document.getElementById("meter");
+function paint(){let n=0;document.querySelectorAll("input[data-k]").forEach(x=>{x.checked=!!done[x.dataset.k];if(x.checked)n++});countEl.textContent=`${n} of ${all.length} done`;meter.style.width=(100*n/all.length)+"%"}
+function save(){try{localStorage.setItem(LS,JSON.stringify(done))}catch(e){}}
+document.getElementById("phases").addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=true;else delete done[k];save();paint()});
+document.getElementById("reset").addEventListener("click",()=>{done={};save();paint()});
+paint();
+}
+</script>
+</body>
+</html>
