@@ -231,7 +231,9 @@ done:["<code>kernel_store</code> faults with <code>CFSR=0x82 address=0x20000000<
 tests:["kernel_store","normal_return","explicit_exit"],pair:"B"}];
 
 const LS="eos-loader-team-names";
-let names={};try{names=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){}
+// Team names everyone sees; a name typed on the page overrides it in that browser only.
+const TEAM={A:"Hilmi",B:"Jonas",C:"Neud",D:"Ebrar"};
+let names={...TEAM};try{const saved=JSON.parse(localStorage.getItem(LS)||"{}")||{};for(const k in saved){if(saved[k]&&saved[k].trim())names[k]=saved[k]}}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const nm=k=>names[k]&&names[k].trim()?names[k].trim():"Member "+k;
 const sty=r=>`--c:var(${r.c});--w:var(${r.w})`;
