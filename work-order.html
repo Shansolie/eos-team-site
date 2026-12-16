@@ -145,7 +145,7 @@ const R={A:["--A","--Aw","Toolsmith"],B:["--B","--Bw","Interface"],C:["--C","--C
 const PH=[
 {id:"p0",n:"0",name:"Setup",when:"tomorrow, together",short:"Same build on every laptop",
 goal:"Everyone can build and run the empty base, and we agree on how our pieces plug together.",
-all:["Install <code>arm-none-eabi-gcc</code>, QEMU (<code>mps2-an385</code>) and Python 3","Clone our GitLab repo and run <code>make run</code> in <code>scratch-os/project-base/</code>: it boots with no shell, that's normal","Agree the shared function names and write them in <code>kernel/project.h</code>","Each person reads the spec sections of their role (see the roles page)"],
+all:["Install <code>arm-none-eabi-gcc</code>, QEMU (<code>mps2-an385</code>) and Python 3","Clone our GitLab repo (<code>eos2026/group20</code>) and run <code>make run</code> in its root folder: it boots with no shell, that's normal","Agree the shared function names and write them in <code>kernel/project.h</code>","Each person reads the spec sections of their role (see the roles page)"],
 lanes:{A:["Create the repo branches and the merge-request rule"],B:["Read §6.5 and §6.6: system calls and shell output"],C:["Read §6.2 and §6.4: SFT1 and slots"],D:["Read §6.4, §6.7 and the MPU FAQ"]},
 cells:{A:"Repo + branches",B:"Read §6.5–6.6",C:"Read §6.2, §6.4",D:"Read §6.4, §6.7"},
 gate:["Base boots in QEMU on all four laptops","<code>kernel/project.h</code> is merged"],gshort:"base boots ×4"},

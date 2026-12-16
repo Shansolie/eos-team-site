@@ -175,7 +175,7 @@ summary:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <ol class="agenda">
 <li><b>Confirm the version (5 min).</b> 4 members when the assignment was issued = Small. A later change does not change the version.</li>
 <li><b>Pick roles (10 min).</b> Type the names at the top of this page. Our electrical engineer takes D (MPU, faults, memory map). Of the three computer engineers: the strongest in C takes C, the Python and tooling person takes A, the one who likes OS code takes B.</li>
-<li><b>Everyone builds the base (15 min).</b> Clone the course GitLab repo, <code>make run</code> on <code>scratch-os/project-base/</code> in QEMU <code>mps2-an385</code> with <code>arm-none-eabi-gcc</code>. It boots with no shell: that is expected.</li>
+<li><b>Everyone builds the base (15 min).</b> Clone our GitLab repo (<code>eos2026/group20</code>), <code>make run</code> in its root folder in QEMU <code>mps2-an385</code> with <code>arm-none-eabi-gcc</code>. It boots with no shell: that is expected.</li>
 <li><b>Agree the contracts (20 min).</b> Go through the table above line by line and commit <code>kernel/project.h</code> with the prototypes.</li>
 <li><b>Repo rules (10 min).</b> One branch per role, merge requests only, pair review, <code>make test</code> must not go down.</li>
 <li><b>Read assignments (5 min).</b> Each member reads the spec sections listed on their sheet before the next meeting.</li>
@@ -266,7 +266,7 @@ document.getElementById("stepList").innerHTML=STEPS.map((s,i)=>{const r=ROLES.fi
 const C=[["A → C","SFT1 files (format fixed by §6.2)","A's converter writes exactly what C's loader accepts; A hands over good and broken fixtures","Phase 1"],
 ["A → all","Program ABI: <code>_start</code>, linker script, syscall stubs","Any C file in <code>programs/</code> builds into a loadable ELF; test programs for B, C, D","Phase 1"],
 ["B → C","<code>int img_find(const char *name, const uint8_t **file, uint32_t *size)</code>","Pointer into FLASH to a checked directory entry, never a copy; −1 invalid image, −2 not found","Phase 2"],
-["B → all","<code>int range_ok(const void *p, uint32_t len)</code>","True only if the whole range lies in the caller's partition (or FLASH where allowed), overflow-safe","Phase 1"],
+["B → all","<code>range_in_caller(addr, len)</code> and <code>range_in_caller_or_flash(addr, len)</code>","1 only if the whole range lies in the caller's partition (or also FLASH, for the second), overflow-safe","Phase 1"],
 ["C → B","<code>int loader_run(const char *name)</code>","Called by SVC 13 after B's pointer checks; returns the task id, −2, −3 or −4; on error no slot changed","Phase 2"],
 ["C → D","<code>task_program_create(slot, name, entry, stack_top, 1)</code>","Called only after the program is completely loaded; D's MPU set-up uses the slot of the running task","Phase 2"],
 ["A → all","<code>make test</code> and the pass board","Small suite runs on every merge request; nobody merges a drop in passed tests","Phase 1"]];
