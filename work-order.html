@@ -66,6 +66,9 @@ ul.ck label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:
 ul.ck input{appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:1.5px solid var(--c);border-radius:4px;display:inline-grid;place-content:center;cursor:pointer;background:transparent}
 ul.ck input:checked{background:var(--c)}
 ul.ck input:checked::after{content:"";width:5px;height:10px;border:solid var(--panel);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+ul.ck input:disabled,ul.ck input:disabled + span{cursor:default}
+.board .cell.fin{opacity:.55}
+.when.fin{color:var(--ok);font-weight:700}
 ul.ck input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 ul.ck input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--rule)}
 .wait{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
@@ -143,7 +146,7 @@ footer{padding:22px 0 48px;color:var(--muted);font-size:14px}
 {
 const R={A:["--A","--Aw","Toolsmith"],B:["--B","--Bw","Interface"],C:["--C","--Cw","Loader"],D:["--D","--Dw","Guard"]};
 const PH=[
-{id:"p0",n:"0",name:"Setup",when:"tomorrow, together",short:"Same build on every laptop",
+{id:"p0",n:"0",name:"Setup",when:"done",done:true,short:"Same build on every laptop",
 goal:"Everyone can build and run the empty base, and we agree on how our pieces plug together.",
 all:["Install <code>arm-none-eabi-gcc</code>, QEMU (<code>mps2-an385</code>) and Python 3","Clone our GitLab repo (<code>eos2026/group20</code>) and run <code>make run</code> in its root folder: it boots with no shell, that's normal","Agree the shared function names and write them in <code>kernel/project.h</code>","Each person reads the spec sections of their role (see the roles page)"],
 lanes:{A:["Create one branch per role. No merge requests or CI on GitLab (teacher's rule): we review with <code>git diff</code> and merge locally"],B:["Read §6.5 and §6.6: system calls and shell output"],C:["Read §6.2 and §6.4: SFT1 and slots"],D:["Read §6.4, §6.7 and the MPU FAQ"]},
@@ -184,18 +187,19 @@ const LS="eos-loader-work-order";
 let done={};try{done=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){}
 const sty=k=>`--c:var(${R[k][0]});--w:var(${R[k][1]})`;
 let all=[];
-const ck=(id,items,k)=>`<ul class="ck">${items.map((t,i)=>{const key=`${id}-${k}-${i}`;all.push(key);return `<li><label><input type="checkbox" data-k="${key}"><span>${t}</span></label></li>`}).join("")}</ul>`;
+const FIN=new Set(PH.filter(p=>p.done).map(p=>p.id));
+const ck=(id,items,k)=>`<ul class="ck">${items.map((t,i)=>{const key=`${id}-${k}-${i}`;all.push(key);const f=FIN.has(id);return `<li><label${f?` title="Done for the whole team"`:""}><input type="checkbox" data-k="${key}"${f?" checked disabled":""}><span>${t}</span></label></li>`}).join("")}</ul>`;
 
 /* board */
 let b=`<div></div>`+PH.map(p=>`<div class="ph"><a href="#${p.id}">Phase ${p.n}<b>${p.name}</b></a></div>`).join("");
-for(const k of "ABCD"){b+=`<div class="lane" style="${sty(k)}">${k} · ${R[k][2]}</div>`+PH.map(p=>`<div class="cell" style="${sty(k)}" data-t="Phase ${p.n} · ${k}">${p.cells[k]}</div>`).join("")}
-b+=`<div class="lane" style="--c:var(--ok)">Checkpoint</div>`+PH.map(p=>`<div class="cell" style="--c:var(--ok);--w:var(--okw)" data-t="Phase ${p.n} · checkpoint">✓ ${p.gshort}</div>`).join("");
+for(const k of "ABCD"){b+=`<div class="lane" style="${sty(k)}">${k} · ${R[k][2]}</div>`+PH.map(p=>`<div class="cell${p.done?" fin":""}" style="${sty(k)}" data-t="Phase ${p.n} · ${k}">${p.cells[k]}</div>`).join("")}
+b+=`<div class="lane" style="--c:var(--ok)">Checkpoint</div>`+PH.map(p=>`<div class="cell${p.done?" fin":""}" style="--c:var(--ok);--w:var(--okw)" data-t="Phase ${p.n} · checkpoint">✓ ${p.gshort}</div>`).join("");
 document.getElementById("board").innerHTML=b;
 document.getElementById("nav").innerHTML=PH.map(p=>`<a href="#${p.id}">${p.n} · ${p.name}</a>`).join("")+`<a href="#waits">Waits</a><a href="#rules">Rules</a>`;
 
 /* phases */
 document.getElementById("phases").innerHTML=PH.map(p=>`<section id="${p.id}">
-<div class="phead"><span class="num">${p.n}</span><h2>${p.name}</h2><span class="when">${p.when}</span></div>
+<div class="phead"><span class="num">${p.n}</span><h2>${p.name}</h2><span class="when${p.done?" fin":""}">${p.done?"✓ done, whole team":p.when}</span></div>
 <p class="goal">${p.goal}</p>
 <div class="tasks">${p.all?`<div class="task all"><h3>Everyone, together</h3>${ck(p.id,p.all,"all")}</div>`:""}
 ${"ABCD".split("").map(k=>`<div class="task" style="${sty(k)}"><h3>${k} <span>· ${R[k][2]}</span></h3>${ck(p.id,p.lanes[k],k)}</div>`).join("")}</div>
@@ -203,7 +207,7 @@ ${"ABCD".split("").map(k=>`<div class="task" style="${sty(k)}"><h3>${k} <span>·
 </section>`).join("");
 
 const countEl=document.getElementById("count"),meter=document.getElementById("meter");
-function paint(){let n=0;document.querySelectorAll("input[data-k]").forEach(x=>{x.checked=!!done[x.dataset.k];if(x.checked)n++});countEl.textContent=`${n} of ${all.length} done`;meter.style.width=(100*n/all.length)+"%"}
+function paint(){let n=0;document.querySelectorAll("input[data-k]").forEach(x=>{x.checked=x.disabled||!!done[x.dataset.k];if(x.checked)n++});countEl.textContent=`${n} of ${all.length} done`;meter.style.width=(100*n/all.length)+"%"}
 function save(){try{localStorage.setItem(LS,JSON.stringify(done))}catch(e){}}
 document.getElementById("phases").addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=true;else delete done[k];save();paint()});
 document.getElementById("reset").addEventListener("click",()=>{done={};save();paint()});
