@@ -125,8 +125,8 @@ footer{padding:22px 0 48px;color:var(--muted);font-size:14px}
 <h2>Six rules for every day</h2>
 <div class="rules">
 <div class="rule"><b>Small merges</b><p>Merge a little every day or two. Big merges at the end are where projects die.</p></div>
-<div class="rule"><b>Test before merge</b><p>Run <code>make test</code>. If fewer tests pass than before, don't merge.</p></div>
-<div class="rule"><b>Buddy reviews</b><p>A ↔ C and B ↔ D read each other's merge requests. That's also how you learn their part for the oral.</p></div>
+<div class="rule"><b>Test before merge</b><p>Our GitLab has no merge requests or CI (the teacher asked us to use it in a basic way). So merge into <code>main</code> on your own laptop, run <code>make test</code>, and push only if no fewer tests pass than before.</p></div>
+<div class="rule"><b>Buddy reviews</b><p>A ↔ C and B ↔ D: before a branch goes into <code>main</code>, the buddy runs <code>git fetch</code> and <code>git diff main..origin/&lt;branch&gt;</code>, then says OK in the group chat. That's also how you learn their part for the oral.</p></div>
 <div class="rule"><b>Don't touch the given code</b><p>Exit, wait, fault recovery and task ids are given. Use them, never rewrite or copy them.</p></div>
 <div class="rule"><b>The spec is the boss</b><p>Messages and formats must match <code>assignment.md</code> letter by letter. When unsure, read it, don't guess.</p></div>
 <div class="rule"><b>Stuck for an hour? Say it</b><p>Write in the group chat what you tried. Someone else often sees it in five minutes.</p></div>
@@ -146,7 +146,7 @@ const PH=[
 {id:"p0",n:"0",name:"Setup",when:"tomorrow, together",short:"Same build on every laptop",
 goal:"Everyone can build and run the empty base, and we agree on how our pieces plug together.",
 all:["Install <code>arm-none-eabi-gcc</code>, QEMU (<code>mps2-an385</code>) and Python 3","Clone our GitLab repo (<code>eos2026/group20</code>) and run <code>make run</code> in its root folder: it boots with no shell, that's normal","Agree the shared function names and write them in <code>kernel/project.h</code>","Each person reads the spec sections of their role (see the roles page)"],
-lanes:{A:["Create the repo branches and the merge-request rule"],B:["Read §6.5 and §6.6: system calls and shell output"],C:["Read §6.2 and §6.4: SFT1 and slots"],D:["Read §6.4, §6.7 and the MPU FAQ"]},
+lanes:{A:["Create one branch per role. No merge requests or CI on GitLab (teacher's rule): we review with <code>git diff</code> and merge locally"],B:["Read §6.5 and §6.6: system calls and shell output"],C:["Read §6.2 and §6.4: SFT1 and slots"],D:["Read §6.4, §6.7 and the MPU FAQ"]},
 cells:{A:"Repo + branches",B:"Read §6.5–6.6",C:"Read §6.2, §6.4",D:"Read §6.4, §6.7"},
 gate:["Base boots in QEMU on all four laptops","<code>kernel/project.h</code> is merged"],gshort:"base boots ×4"},
 {id:"p1",n:"1",name:"Each piece alone",when:"about week 1",short:"Work alone with stand-ins",
